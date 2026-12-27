@@ -4,35 +4,49 @@
 
 @layer base {
   body {
-    @apply bg-slate-100 text-slate-800 selection:bg-emerald-500 selection:text-white font-sans;
+    background-color: #f6f8fa;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.04) 0px, transparent 45%);
+    @apply text-slate-900 selection:bg-emerald-500/20 selection:text-emerald-900 font-sans;
+  }
+
+  button, a, input, select, textarea {
+    @apply transition-colors duration-150;
   }
 }
 
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(100, 116, 139, 0.7);
+}
+
+/* Subtle dot pattern utility for hero/login backgrounds */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* Checkbox animations & styling */
 .matrix-checkbox {
-  @apply w-5 h-5 rounded border-2 border-slate-300 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-0 transition duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30;
+  @apply w-5 h-5 rounded-md border-2 border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500/30 focus:ring-offset-0 transition duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30;
 }
 
 /* Print Styles for Kerala Government Acquittance Roll */
 @media print {
   @page {
-    size: A4 landscape;
+    size: A4 portrait;
     margin: 8mm;
   }
 

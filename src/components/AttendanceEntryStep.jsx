@@ -235,23 +235,23 @@ export default function AttendanceEntryStep({
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       
-      {/* Top Simple 2-Way Tab Bar */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-2.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+      {/* Top Modern Segmented Tab Bar */}
+      <div className="bg-white rounded-2xl shadow-soft border border-slate-200/80 p-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => {
               setActiveCategory('BOARD');
               setShowAddForm(false);
             }}
-            className={`w-full py-3 px-4 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${
+            className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeCategory === 'BOARD'
-                ? 'bg-emerald-700 text-white shadow-sm'
-                : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/80'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
             }`}
           >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span>1. ഭരണസമിതി യോഗങ്ങൾ (Board Meetings)</span>
+            <BookOpen className={`w-4 h-4 shrink-0 ${activeCategory === 'BOARD' ? 'text-emerald-400' : ''}`} />
+            <span>ഭരണസമിതി യോഗങ്ങൾ (Board Meetings)</span>
           </button>
 
           <button
@@ -260,22 +260,22 @@ export default function AttendanceEntryStep({
               setActiveCategory('SC');
               setShowAddForm(false);
             }}
-            className={`w-full py-3 px-4 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${
+            className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeCategory === 'SC'
-                ? 'bg-indigo-700 text-white shadow-sm'
-                : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200/80'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
             }`}
           >
             <Layers className="w-4 h-4 shrink-0" />
-            <span>2. സ്ഥിരംസമിതി യോഗങ്ങൾ (Standing Committees)</span>
+            <span>സ്ഥിരംസമിതി യോഗങ്ങൾ (Standing Committees)</span>
           </button>
         </div>
       </div>
 
       {/* If Standing Committee is chosen, clean Committee Selector Bar */}
       {activeCategory === 'SC' && (
-        <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-indigo-950 px-2">കമ്മിറ്റി തിരഞ്ഞെടുക്കുക:</span>
+        <div className="bg-indigo-50/70 border border-indigo-200/70 rounded-2xl p-3 flex flex-wrap items-center gap-2 shadow-soft">
+          <span className="text-xs font-semibold text-indigo-900 px-2">കമ്മിറ്റി:</span>
           {STANDING_COMMITTEES.map(sc => (
             <button
               key={sc.id}
@@ -283,10 +283,10 @@ export default function AttendanceEntryStep({
                 setSelectedCommittee(sc.id);
                 setShowAddForm(false);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 selectedCommittee === sc.id
-                  ? 'bg-indigo-700 text-white shadow-sm'
-                  : 'bg-white text-indigo-900 hover:bg-indigo-100 border border-indigo-200'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'bg-white text-indigo-900 hover:bg-indigo-100/70 border border-indigo-200/70'
               }`}
             >
               {sc.name} ({sc.englishName})
@@ -296,14 +296,16 @@ export default function AttendanceEntryStep({
       )}
 
       {/* Meeting Date Selector Pills & Add Button */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-emerald-600" />
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-soft space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+              <Calendar className="w-4 h-4" />
+            </div>
             <h3 className="font-bold text-slate-900 text-sm sm:text-base">
               {activeCategory === 'BOARD' ? 'ഭരണസമിതി യോഗ തീയതികൾ' : `${STANDING_COMMITTEES.find(c => c.id === selectedCommittee)?.name} യോഗ തീയതികൾ`}
             </h3>
-            <span className="text-xs bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded-full">
+            <span className="text-[11px] bg-slate-100 text-slate-600 font-semibold px-2.5 py-0.5 rounded-full border border-slate-200/70">
               {categoryMeetings.length} യോഗങ്ങൾ
             </span>
           </div>
@@ -311,10 +313,10 @@ export default function AttendanceEntryStep({
           {!isReadOnly && (
             <button
               onClick={() => setShowAddForm(!showAddForm)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-xs transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-full shadow-sm hover:shadow transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>+ പുതിയ യോഗ തീയതി ചേർക്കുക</span>
+              <span>പുതിയ യോഗ തീയതി</span>
             </button>
           )}
         </div>
@@ -459,20 +461,21 @@ export default function AttendanceEntryStep({
 
       {/* Main Attendance Sheet for the Selected Meeting */}
       {currentMeeting && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden">
           
           {/* Header of Active Meeting */}
-          <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950">
-                  തീയതി: {currentMeeting.formattedDate} ({currentMeeting.time || '11:00 AM'})
+          <div className="relative overflow-hidden bg-slate-950 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl" />
+            <div className="relative">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 font-mono">
+                  {currentMeeting.formattedDate} • {currentMeeting.time || '11:00 AM'}
                 </span>
-                <span className="text-xs text-slate-300 font-medium">
+                <span className="text-sm text-white font-semibold">
                   {currentMeeting.title}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1.5">
                 {isReadOnly 
                   ? 'വ്യൂവർ മോഡ് (Read Only): ഹാജർ വിവരങ്ങൾ കാണാൻ മാത്രമേ സാധിക്കൂ.'
                   : 'ഹാജരായവരെ മാത്രം ടിക്ക് ചെയ്യുക. അവധിയുള്ളവരെ അൺചെക്ക് ചെയ്യുക.'}
@@ -481,23 +484,23 @@ export default function AttendanceEntryStep({
 
             {/* 1-Click Select All and Clear Buttons */}
             {!isReadOnly && (
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="relative flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-sm transition active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-full shadow-sm transition active:scale-95 cursor-pointer"
                 >
-                  <CheckSquare className="w-4 h-4" />
-                  <span>എല്ലാവരേയും തിരഞ്ഞെടുക്കുക (Select All)</span>
+                  <CheckSquare className="w-3.5 h-3.5" />
+                  <span>Select All</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleDeselectAll}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl border border-slate-700 transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/[0.08] hover:bg-white/[0.14] text-slate-200 font-semibold text-xs rounded-full border border-white/10 transition cursor-pointer"
                 >
-                  <Square className="w-4 h-4" />
-                  <span>എല്ലാം ഒഴിവാക്കുക</span>
+                  <Square className="w-3.5 h-3.5" />
+                  <span>Clear All</span>
                 </button>
               </div>
             )}

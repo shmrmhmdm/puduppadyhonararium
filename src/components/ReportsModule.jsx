@@ -58,22 +58,12 @@ export default function ReportsModule({
     const vpSitting = vpList.reduce((sum, d) => sum + (d.admissibleSittingFee || 0), 0);
     const vpHon = vpList.reduce((sum, d) => sum + (d.fixedHonorarium || 0), 0);
 
-    // 3. Development SC Chairman
-    const devList = memberData.filter(d => d.member?.designation === 'sc_chairperson' && d.member?.standingCommittee === 'development');
-    const devSitting = devList.reduce((sum, d) => sum + (d.admissibleSittingFee || 0), 0);
-    const devHon = devList.reduce((sum, d) => sum + (d.fixedHonorarium || 0), 0);
+    // 3. Standing Committee Chairmen (Combined - all sc_chairperson members)
+    const chairmenList = memberData.filter(d => d.member?.designation === 'sc_chairperson');
+    const chairmenSitting = chairmenList.reduce((sum, d) => sum + (d.admissibleSittingFee || 0), 0);
+    const chairmenHon = chairmenList.reduce((sum, d) => sum + (d.fixedHonorarium || 0), 0);
 
-    // 4. Health & Education SC Chairman
-    const healthList = memberData.filter(d => d.member?.designation === 'sc_chairperson' && d.member?.standingCommittee === 'health_education');
-    const healthSitting = healthList.reduce((sum, d) => sum + (d.admissibleSittingFee || 0), 0);
-    const healthHon = healthList.reduce((sum, d) => sum + (d.fixedHonorarium || 0), 0);
-
-    // 5. Welfare SC Chairman
-    const welfareList = memberData.filter(d => d.member?.designation === 'sc_chairperson' && d.member?.standingCommittee === 'welfare');
-    const welfareSitting = welfareList.reduce((sum, d) => sum + (d.admissibleSittingFee || 0), 0);
-    const welfareHon = welfareList.reduce((sum, d) => sum + (d.fixedHonorarium || 0), 0);
-
-    // 6. Ward Members (All members with designation === 'member')
+    // 4. Ward Members (All members with designation === 'member')
     const membersList = memberData.filter(d => d.member?.designation === 'member');
     const memSitting = membersList.reduce((sum, d) => sum + (d.admissibleSittingFee || 0), 0);
     const memHon = membersList.reduce((sum, d) => sum + (d.fixedHonorarium || 0), 0);
@@ -94,28 +84,14 @@ export default function ReportsModule({
         count: vpList.length
       },
       {
-        designation: 'Development SC Chairman',
-        sittingFee: devSitting,
-        honorarium: devHon,
-        total: devSitting + devHon,
-        count: devList.length
+        designation: 'SC Chairmen',
+        sittingFee: chairmenSitting,
+        honorarium: chairmenHon,
+        total: chairmenSitting + chairmenHon,
+        count: chairmenList.length
       },
       {
-        designation: 'Health & Education SC Chairman',
-        sittingFee: healthSitting,
-        honorarium: healthHon,
-        total: healthSitting + healthHon,
-        count: healthList.length
-      },
-      {
-        designation: 'Welfare SC Chairman',
-        sittingFee: welfareSitting,
-        honorarium: welfareHon,
-        total: welfareSitting + welfareHon,
-        count: welfareList.length
-      },
-      {
-        designation: 'Member',
+        designation: 'Members',
         sittingFee: memSitting,
         honorarium: memHon,
         total: memSitting + memHon,

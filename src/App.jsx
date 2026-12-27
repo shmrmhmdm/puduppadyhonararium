@@ -10,6 +10,7 @@ import UserManagement from './components/UserManagement';
 import LoginScreen from './components/LoginScreen';
 import SettingsModal from './components/SettingsModal';
 import GoogleSheetSyncModal from './components/GoogleSheetSyncModal';
+import GovOrderModal from './components/GovOrderModal';
 import { 
   INITIAL_MEMBERS, 
   INITIAL_MEETINGS, 
@@ -183,9 +184,11 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState('entry'); // 'entry' | 'acquittance' | 'reports' | 'payroll' | 'members' | 'users'
   
-  // Modals
+  // Modals & Mobile Navigation
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSheetSyncOpen, setIsSheetSyncOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showGovOrderModal, setShowGovOrderModal] = useState(false);
 
   // Sync to LocalStorage
   useEffect(() => {
@@ -228,10 +231,12 @@ export default function App() {
   const handleLogin = (user) => {
     setCurrentUser(user);
     setActiveTab('entry');
+    setShowGovOrderModal(true);
   };
 
   const handleLogout = () => {
     setCurrentUser(null);
+    setShowGovOrderModal(false);
   };
 
   // Push to Google Sheets
@@ -434,7 +439,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-slate-100 text-slate-900 selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen flex bg-transparent text-slate-900 selection:bg-emerald-500/20 selection:text-emerald-900">
       
       {/* Left Sidebar Menu */}
       <Sidebar
@@ -456,16 +461,19 @@ export default function App() {
         currentUser={currentUser}
         onLogout={handleLogout}
         membersCount={members.length}
+        isMobileOpen={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
 
       {/* Main Content Pane */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto min-h-screen">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         
         {/* Top Header */}
         <TopHeader
           activeTab={activeTab}
           selectedMonth={selectedMonth}
           onPrint={() => window.print()}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
         />
 
         {/* Content Body */}
@@ -563,6 +571,12 @@ export default function App() {
         onClose={() => setIsSettingsOpen(false)}
         rates={rates}
         onSaveRates={setRates}
+      />
+
+      {/* Government Order Announcement Modal (shown on login) */}
+      <GovOrderModal
+        isOpen={showGovOrderModal}
+        onClose={() => setShowGovOrderModal(false)}
       />
 
     </div>
