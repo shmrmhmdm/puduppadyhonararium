@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Printer, 
   Download, 
@@ -6,7 +6,9 @@ import {
   ShieldCheck, 
   CalendarCheck, 
   Building,
-  CheckCircle2
+  CheckCircle2,
+  RectangleVertical,
+  RectangleHorizontal
 } from 'lucide-react';
 import { STANDING_COMMITTEES, STATUTORY_RATES } from '../data/initialData';
 import { calculateMemberMonthlyFees, formatINR, formatMonthYearMalayalam, isMemberEligibleForMeeting } from '../utils/calculations';
@@ -19,6 +21,21 @@ export default function AcquittanceRoll({
   selectedMonth,
   rates = STATUTORY_RATES
 }) {
+  const [printOrientation, setPrintOrientation] = useState(() => {
+    try {
+      const saved = localStorage.getItem('puduppady_print_orientation');
+      return saved === 'landscape' ? 'landscape' : 'portrait';
+    } catch {
+      return 'portrait';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('puduppady_print_orientation', printOrientation);
+    } catch {}
+  }, [printOrientation]);
+
   const monthMeetings = meetings
     .filter(m => m.monthYear === selectedMonth)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -53,10 +70,7 @@ export default function AcquittanceRoll({
       'Total Attended',
       'Fixed Honorarium (Rs)',
       'Admissible Sitting Fee (Rs)',
-      'Net Payable (Rs)',
-      'Bank Account Number',
-      'IFSC Code',
-      'Bank & Branch'
+      'Net Payable (Rs)'
     ];
 
     const rows = memberRows.map(r => [
@@ -71,10 +85,7 @@ export default function AcquittanceRoll({
       r.totalAttended,
       r.fixedHonorarium,
       r.admissibleSittingFee,
-      r.netPayable,
-      `"${r.member?.bankDetails?.accountNo || ''}"`,
-      r.member?.bankDetails?.ifsc || '',
-      `"${r.member?.bankDetails?.bankName || 'State Bank of India'} - ${r.member?.bankDetails?.branch || 'Puduppady'}"`
+      r.netPayable
     ]);
 
     const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + 
@@ -91,6 +102,15 @@ export default function AcquittanceRoll({
 
   return (
     <div className="space-y-6">
+      {/* Dynamic @page orientation for browser printing */}
+      <style>{`
+        @media print {
+          @page {
+            size: A4 ${printOrientation};
+            margin: 8mm;
+          }
+        }
+      `}</style>
       
       {/* Action Header in Browser view */}
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
@@ -108,7 +128,37 @@ export default function AcquittanceRoll({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Portrait / Landscape Toggle */}
+          <div className="inline-flex items-center bg-slate-100 p-1 rounded-lg border border-slate-300" role="group" aria-label="Print Orientation">
+            <button
+              type="button"
+              onClick={() => setPrintOrientation('portrait')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
+                printOrientation === 'portrait'
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="Portrait (കുത്തനെ)"
+            >
+              <RectangleVertical className="w-3.5 h-3.5" />
+              <span>Portrait</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPrintOrientation('landscape')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-md transition cursor-pointer ${
+                printOrientation === 'landscape'
+                  ? 'bg-slate-900 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+              }`}
+              title="Landscape (വിലങ്ങനെ)"
+            >
+              <RectangleHorizontal className="w-3.5 h-3.5" />
+              <span>Landscape</span>
+            </button>
+          </div>
+
           <button
             onClick={handleExportCSV}
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg border border-slate-300 transition"
@@ -122,7 +172,7 @@ export default function AcquittanceRoll({
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg shadow-md transition active:scale-95"
           >
             <Printer className="w-4 h-4" />
-            <span>അക്വിറ്റൻസ് റോൾ പ്രിന്റ് ചെയ്യുക (Print Roll)</span>
+            <span>അക്വിറ്റൻസ് റോൾ പ്രിന്റ് ചെയ്യുക ({printOrientation === 'landscape' ? 'Landscape' : 'Portrait'})</span>
           </button>
         </div>
       </div>
@@ -189,8 +239,6 @@ export default function AcquittanceRoll({
                 <th className="p-2 text-center border border-slate-300">ഹാജർ (Mtg Attended)</th>
                 <th className="p-2 text-right border border-slate-300">സിറ്റിംഗ് ഫീസ് (Sitting Fee)</th>
                 <th className="p-2 text-right font-bold bg-slate-200/80 border border-slate-300">അർഹമായ തുക (Net Payable)</th>
-                <th className="p-2 border border-slate-300">ബാങ്ക് അക്കൗണ്ട് & IFSC</th>
-                <th className="p-2 text-center w-28 border border-slate-300">കൈപ്പറ്റിയ ഒപ്പ് (Signature)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300">
@@ -215,17 +263,6 @@ export default function AcquittanceRoll({
                   <td className="p-1.5 text-right font-mono font-bold bg-slate-50 border border-slate-300 text-slate-950">
                     ₹{r.netPayable.toLocaleString('en-IN')}
                   </td>
-                  <td className="p-1.5 border border-slate-300 font-mono text-[9px] print:text-[7pt]">
-                    <div>{r.member?.bankDetails?.bankName || 'State Bank of India'}</div>
-                    <div>A/c: {r.member?.bankDetails?.accountNo || '00000000000'}</div>
-                    <div className="text-slate-500">IFSC: {r.member?.bankDetails?.ifsc || 'SBIN0070554'}</div>
-                  </td>
-                  <td className="p-1.5 text-center border border-slate-300 text-slate-300 print:text-slate-800">
-                    {/* Placeholder for physical signature / NEFT transfer reference */}
-                    <div className="h-6 flex items-end justify-center border-b border-dashed border-slate-300 print:border-slate-500">
-                      <span className="text-[8px] text-slate-400 print:hidden">ബാങ്ക് ട്രാൻസ്ഫർ / ഒപ്പ്</span>
-                    </div>
-                  </td>
                 </tr>
               ))}
 
@@ -245,9 +282,6 @@ export default function AcquittanceRoll({
                 </td>
                 <td className="p-2 text-right font-mono font-black text-xs border border-slate-400 text-emerald-950">
                   {formatINR(grandTotalNet)}
-                </td>
-                <td colSpan={2} className="p-2 text-xs border border-slate-400 font-normal">
-                  {members.length} വാർഡ് മെമ്പർമാർക്ക് ബാങ്ക് വഴി വിതരണം ചെയ്യേണ്ടത്
                 </td>
               </tr>
             </tbody>

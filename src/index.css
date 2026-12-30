@@ -46,7 +46,6 @@
 /* Print Styles for Kerala Government Acquittance Roll */
 @media print {
   @page {
-    size: A4 portrait;
     margin: 8mm;
   }
 
@@ -71,6 +70,15 @@
   .print-table {
     width: 100%;
     border-collapse: collapse;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .print-table th, .print-table td {
